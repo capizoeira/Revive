@@ -10,6 +10,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Achar o projeto
+        id: proj
+        run: |
+          if [ ! -f settings.gradle.kts ] && ls *.zip >/dev/null 2>&1; then
+            unzip -o -q '*.zip'
+          fi
+          FOUND=$(find . -name settings.gradle.kts -not -path '*/build/*' | head -n 1)
+          if [ -z "$FOUND" ]; then
+            echo "::error::settings.gradle.kts não encontrado. Arquivos no repositório:"
+            find . -not -path './.git/*' | head -100
+            exit 1
+          fi
+          DIR=$(dirname "$FOUND")
+          echo "Projeto em: $DIR"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,9 +36,10 @@ jobs:
           gradle-version: '8.7'
 
       - name: Compilar
+        working-directory: ${{ steps.proj.outputs.dir }}
         run: gradle assembleRelease assembleDebug --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
           name: Revive-APK
-          path: app/build/outputs/apk/**/*.apk
+          path: ${{ steps.proj.outputs.dir }}/app/build/outputs/apk/**/*.apk
