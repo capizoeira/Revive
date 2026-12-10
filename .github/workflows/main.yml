@@ -15,6 +15,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - uses: android-actions/setup-android@v3
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
@@ -22,7 +24,7 @@ jobs:
       - name: Compilar
         run: |
           chmod +x gradlew || true
-          gradle assembleRelease assembleDebug --no-daemon --stacktrace
+          gradle assembleRelease assembleDebug --no-daemon --info
 
       - uses: actions/upload-artifact@v4
         with:
